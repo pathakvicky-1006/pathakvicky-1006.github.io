@@ -24,6 +24,7 @@
 <p class="note">YouTube links (ek line mein ek link) yahan paste karo, phir "Links add karo" dabao. Ye YouTube ka official player use karta hai.</p>
 <textarea id="links" placeholder="https://www.youtube.com/watch?v=...&#10;https://youtu.be/..."></textarea>
 <div class="bar">
+  <label class="note">Kitne screens mein: <input id="count" type="number" min="2" max="9" value="2" style="width:70px;padding:6px;border-radius:6px;border:1px solid #333;background:#15151c;color:#eee"></label>
   <button id="addLinks" class="secondary">Links add karo</button>
   <button id="playAll">▶ Play all</button>
   <button id="pauseAll" class="secondary">❚❚ Pause all</button>
@@ -76,11 +77,14 @@ document.getElementById("addLinks").onclick = () => {
   lines.forEach((u) => {
     const id = ytId(u);
     if (!id) return;
-    const f = document.createElement("iframe");
-    f.src = `https://www.youtube-nocookie.com/embed/${id}?enablejsapi=1&playsinline=1&mute=${muted ? 1 : 0}&rel=0`;
-    f.allow = "autoplay; encrypted-media; picture-in-picture";
-    f.allowFullscreen = true;
-    addCell(f, f, "yt", "YouTube " + id.slice(0, 6));
+    const copies = Math.min(9, Math.max(2, parseInt(document.getElementById("count").value, 10) || 2));
+    for (let k = 1; k <= copies; k++) {
+      const f = document.createElement("iframe");
+      f.src = `https://www.youtube-nocookie.com/embed/${id}?enablejsapi=1&playsinline=1&mute=${muted ? 1 : 0}&rel=0`;
+      f.allow = "autoplay; encrypted-media; picture-in-picture";
+      f.allowFullscreen = true;
+      addCell(f, f, "yt", "YouTube " + id.slice(0, 6) + " #" + k);
+    }
     const a = document.createElement("a");
     a.href = `https://www.youtube.com/watch?v=${id}`; a.target = "_blank"; a.rel = "noopener";
     a.textContent = "▶ YouTube par kholo (" + id + ")"; a.style.display = "block"; a.style.margin = "4px 0";
