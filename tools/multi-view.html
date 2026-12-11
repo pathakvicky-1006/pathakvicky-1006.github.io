@@ -6,58 +6,103 @@
   .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
   button,input[type=file]{padding:10px 14px;font-size:15px;border-radius:8px;border:0;background:#4a5be0;color:#fff}
   button.secondary{background:#333}
-  #grid{display:grid;gap:6px;grid-template-columns:1fr}
-  #grid.c2{grid-template-columns:1fr 1fr} #grid.c3{grid-template-columns:1fr 1fr 1fr} #grid.c4{grid-template-columns:1fr 1fr}
+  textarea{width:100%;min-height:70px;font-size:14px;padding:8px;box-sizing:border-box;border-radius:8px;border:1px solid #333;background:#15151c;color:#eee}
+  #grid{display:grid;gap:6px;margin-top:12px}
   .cell{position:relative;background:#000;border-radius:8px;overflow:hidden;aspect-ratio:9/16}
-  .cell video{width:100%;height:100%;object-fit:cover}
-  .cell span{position:absolute;left:6px;top:6px;background:#0008;padding:2px 6px;border-radius:4px;font-size:12px}
-  .cell button{position:absolute;right:6px;top:6px;padding:4px 8px;font-size:12px}
+  .cell video,.cell iframe{width:100%;height:100%;border:0;object-fit:cover}
+  .cell span{position:absolute;left:6px;top:6px;background:#0008;padding:2px 6px;border-radius:4px;font-size:12px;z-index:2}
+  .cell .x{position:absolute;right:6px;top:6px;padding:4px 8px;font-size:12px;z-index:2}
   .note{font-size:13px;color:#aaa}
   a{color:#8a97ff}
 </style></head>
 <body>
 <h1>Multi-Screen Video Viewer</h1>
+
 <div class="bar">
   <input id="files" type="file" accept="video/*" multiple>
+</div>
+<p class="note">YouTube links (ek line mein ek link) yahan paste karo, phir "Links add karo" dabao. Ye YouTube ka official player use karta hai.</p>
+<textarea id="links" placeholder="https://www.youtube.com/watch?v=...&#10;https://youtu.be/..."></textarea>
+<div class="bar">
+  <button id="addLinks" class="secondary">Links add karo</button>
   <button id="playAll">▶ Play all</button>
   <button id="pauseAll" class="secondary">❚❚ Pause all</button>
   <button id="sync" class="secondary">Sync to start</button>
   <button id="mute" class="secondary">🔇 Mute/Unmute</button>
+  <button id="clear" class="secondary">Sab hatao</button>
 </div>
-<p class="note">Apni videos chuno. Kam videos (2 se 9) par achha chalega, zyada hone par browser slow ho sakta hai. Har cell hata bhi sakte ho (✕).</p>
+<p class="note">Kam videos (2 se 9) par achha chalega. Zyada hone par browser slow ho sakta hai. Har cell hata bhi sakte ho (✕).</p>
 <div id="grid"></div>
 <p><a href="../index.html">← Back</a></p>
+
 <script>
+const MAX_VIDEOS = 100000; // user-requested cap; very large numbers will be slow in a browser
 const grid = document.getElementById("grid");
 let muted = true;
-const MAX_VIDEOS = 100000; // user-requested cap; very large numbers will be slow in a browser
-const all = () => [...grid.querySelectorAll("video")];
+const cells = []; // {el, kind:'file'|'yt', node}
 
-document.getElementById("files").onchange = (e) => {
-  grid.innerHTML = "";
-  const files = [...e.target.files].slice(0, MAX_VIDEOS);
-  // Grid columns grow with the number of videos (square-ish layout).
-  const cols = Math.max(1, Math.ceil(Math.sqrt(files.length)));
-  grid.className = "";
+function layout() {
+  const n = grid.children.length;
+  const cols = Math.max(1, Math.ceil(Math.sqrt(n)));
   grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
-  files.forEach((f, i) => {
-    const cell = document.createElement("div"); cell.className = "cell";
+}
+function addCell(el, node, kind, label) {
+  const cell = document.createElement("div"); cell.className = "cell";
+  const tag = document.createElement("span"); tag.textContent = label;
+  const x = document.createElement("button"); x.textContent = "✕"; x.className = "x secondary";
+  x.onclick = () => { const i = cells.findIndex((c) => c.el === cell); if (i >= 0) cells.splice(i, 1); cell.remove(); layout(); };
+  cell.append(node, tag, x); grid.append(cell);
+  cells.push({ el: cell, kind, node });
+  layout();
+}
+
+// Local video files
+document.getElementById("files").onchange = (e) => {
+  [...e.target.files].slice(0, MAX_VIDEOS).forEach((f) => {
     const v = document.createElement("video");
     v.src = URL.createObjectURL(f); v.playsInline = true; v.muted = muted; v.loop = true; v.preload = "auto";
-    const tag = document.createElement("span"); tag.textContent = (i + 1) + ". " + f.name.slice(0, 18);
-    const x = document.createElement("button"); x.textContent = "✕"; x.className = "secondary";
-    x.onclick = () => { cell.remove(); };
-    cell.append(v, tag, x); grid.append(cell);
+    addCell(v, v, "file", f.name.slice(0, 18));
   });
 };
 
+// YouTube links -> official embed player (controllable with postMessage, no download)
+function ytId(url) {
+  const m = url.match(/(?:youtu\.be\/|v=|\/shorts\/|\/embed\/)([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+document.getElementById("addLinks").onclick = () => {
+  const lines = document.getElementById("links").value.split(/\n+/).map((s) => s.trim()).filter(Boolean);
+  lines.forEach((u) => {
+    const id = ytId(u);
+    if (!id) return;
+    const f = document.createElement("iframe");
+    f.src = `https://www.youtube-nocookie.com/embed/${id}?enablejsapi=1&playsinline=1&mute=${muted ? 1 : 0}&rel=0`;
+    f.allow = "autoplay; encrypted-media; picture-in-picture";
+    f.allowFullscreen = true;
+    addCell(f, f, "yt", "YouTube " + id.slice(0, 6));
+  });
+  document.getElementById("links").value = "";
+};
+
+// Send a command to every YouTube iframe
+function ytCmd(func, args = []) {
+  cells.filter((c) => c.kind === "yt").forEach((c) => {
+    c.node.contentWindow && c.node.contentWindow.postMessage(JSON.stringify({ event: "command", func, args }), "*");
+  });
+}
+function allVideos() { return cells.filter((c) => c.kind === "file").map((c) => c.node); }
+
 document.getElementById("playAll").onclick = () => {
-  const vids = all(); if (!vids.length) return;
-  const t = vids[0].currentTime;
-  vids.forEach((v) => { v.currentTime = t; });
+  ytCmd("seekTo", [0, true]); ytCmd("playVideo");
+  const vids = allVideos(); if (vids.length) { const t = vids[0].currentTime; vids.forEach((v) => (v.currentTime = t)); }
   vids.forEach((v) => v.play().catch(() => {}));
 };
-document.getElementById("pauseAll").onclick = () => all().forEach((v) => v.pause());
-document.getElementById("sync").onclick = () => all().forEach((v) => { v.currentTime = 0; });
-document.getElementById("mute").onclick = () => { muted = !muted; all().forEach((v) => (v.muted = muted)); };
+document.getElementById("pauseAll").onclick = () => { ytCmd("pauseVideo"); allVideos().forEach((v) => v.pause()); };
+document.getElementById("sync").onclick = () => { ytCmd("seekTo", [0, true]); allVideos().forEach((v) => (v.currentTime = 0)); };
+document.getElementById("mute").onclick = () => {
+  muted = !muted;
+  ytCmd(muted ? "mute" : "unMute");
+  allVideos().forEach((v) => (v.muted = muted));
+};
+document.getElementById("clear").onclick = () => { cells.splice(0).forEach((c) => c.el.remove()); layout(); };
 </script></body></html>
