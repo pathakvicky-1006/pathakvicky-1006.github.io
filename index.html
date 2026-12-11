@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dev Tools</title>
+<meta name="description" content="Small free browser tools for development.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.svg">
+<style>
+  :root { --bg:#f7f7fa; --fg:#15151c; --card:#fff; --accent:#4a5be0; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0e0e14; --fg:#eee; --card:#181822; --accent:#8a97ff; } }
+  :root[data-theme="dark"] { --bg:#0e0e14; --fg:#eee; --card:#181822; --accent:#8a97ff; }
+  body { margin:0; background:var(--bg); color:var(--fg); font-family: system-ui, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 1.6rem; }
+  .grid { display:grid; gap:12px; grid-template-columns: 1fr; }
+  .card { background:var(--card); border-radius:12px; padding:16px; text-decoration:none; color:inherit; border:1px solid #0001; }
+  .card b { color: var(--accent); }
+  @media (min-width: 640px) { .grid { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Dev Tools</h1>
+  <p>Chhote free tools, sab browser mein chalte hain.</p>
+  <div class="grid">
+    <a class="card" href="tools/hello.html"><b>Hello tool</b><br>Ek sample page, development ke liye.</a>
+  </div>
+</main>
+</body>
+</html>
