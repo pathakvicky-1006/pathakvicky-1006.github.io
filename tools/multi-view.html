@@ -32,6 +32,7 @@
   <button id="clear" class="secondary">Sab hatao</button>
 </div>
 <p class="note">Kam videos (2 se 9) par achha chalega. Zyada hone par browser slow ho sakta hai. Har cell hata bhi sakte ho (✕).</p>
+<div id="ylinks" class="note"></div>
 <div id="grid"></div>
 <p><a href="../index.html">← Back</a></p>
 
@@ -80,6 +81,10 @@ document.getElementById("addLinks").onclick = () => {
     f.allow = "autoplay; encrypted-media; picture-in-picture";
     f.allowFullscreen = true;
     addCell(f, f, "yt", "YouTube " + id.slice(0, 6));
+    const a = document.createElement("a");
+    a.href = `https://www.youtube.com/watch?v=${id}`; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = "▶ YouTube par kholo (" + id + ")"; a.style.display = "block"; a.style.margin = "4px 0";
+    document.getElementById("ylinks").append(a);
   });
   document.getElementById("links").value = "";
 };
