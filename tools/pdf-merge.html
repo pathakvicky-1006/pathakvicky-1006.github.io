@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PDF Merge</title>
+<style>body{font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;padding:16px}input{width:100%;padding:10px;font-size:16px;box-sizing:border-box}button{margin-top:16px;padding:12px;width:100%;font-size:16px}.out{margin-top:12px}</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script></head>
+<body>
+<h1>PDF Merge</h1>
+<p>Kai PDF chuno, wo is order mein jud jayengi jis order mein select kiye.</p>
+<input id="files" type="file" accept="application/pdf" multiple>
+<button id="go" disabled>Merge karke download karo</button>
+<div class="out" id="out"></div>
+<p><a href="../index.html">← Back</a></p>
+<script>
+const files = document.getElementById("files"), go = document.getElementById("go"), out = document.getElementById("out");
+files.onchange = () => { go.disabled = files.files.length < 2; out.textContent = files.files.length ? `${files.files.length} file(s) chuni gayi` : ""; };
+go.onclick = async () => {
+  try {
+    const { PDFDocument } = PDFLib;
+    const merged = await PDFDocument.create();
+    for (const f of files.files) {
+      const src = await PDFDocument.load(await f.arrayBuffer(), { ignoreEncryption: true });
+      const pages = await merged.copyPages(src, src.getPageIndices());
+      pages.forEach((p) => merged.addPage(p));
+    }
+    const bytes = await merged.save();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+    a.download = "merged.pdf"; a.click();
+    out.textContent = `Ho gaya: ${merged.getPageCount()} pages.`;
+  } catch (e) { out.textContent = "Error: " + e.message; }
+};
+</script></body></html>

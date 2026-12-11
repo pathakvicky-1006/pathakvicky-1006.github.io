@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>EMI Calculator</title>
+<style>body{font-family:system-ui,sans-serif;max-width:480px;margin:0 auto;padding:16px}label{display:block;margin-top:12px}input{width:100%;padding:10px;font-size:16px;box-sizing:border-box}button{margin-top:16px;padding:12px;width:100%;font-size:16px}.out{margin-top:16px;padding:12px;background:#f0f2ff;border-radius:8px}</style></head>
+<body>
+<h1>EMI Calculator</h1>
+<label>Loan amount (₹)<input id="p" type="number" min="0" value="500000"></label>
+<label>Interest rate (% per year)<input id="r" type="number" min="0" step="0.01" value="9"></label>
+<label>Tenure (months)<input id="n" type="number" min="1" value="60"></label>
+<button id="go">Calculate</button>
+<div class="out" id="out"></div>
+<p><a href="../index.html">← Back</a></p>
+<script>
+function emi(p, annualRate, months) {
+  const r = annualRate / 12 / 100;
+  if (r === 0) return p / months;
+  return p * r * Math.pow(1 + r, months) / (Math.pow(1 + r, months) - 1);
+}
+const fmt = (x) => "₹" + x.toLocaleString("en-IN", { maximumFractionDigits: 0 });
+document.getElementById("go").onclick = () => {
+  const p = +document.getElementById("p").value, r = +document.getElementById("r").value, n = +document.getElementById("n").value;
+  const out = document.getElementById("out");
+  if (!(p > 0) || !(n >= 1) || r < 0) { out.textContent = "Sahi values daalo."; return; }
+  const m = emi(p, r, n), total = m * n;
+  out.innerHTML = `<b>Monthly EMI:</b> ${fmt(m)}<br><b>Total payment:</b> ${fmt(total)}<br><b>Total interest:</b> ${fmt(total - p)}`;
+};
+document.getElementById("go").click();
+</script></body></html>

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tax (IVA/GST) Calculator</title>
+<style>body{font-family:system-ui,sans-serif;max-width:480px;margin:0 auto;padding:16px}label{display:block;margin-top:12px}input{width:100%;padding:10px;font-size:16px;box-sizing:border-box}button{margin:12px 6px 0 0;padding:12px 16px;font-size:16px}.out{margin-top:16px;padding:12px;background:#f0f2ff;border-radius:8px}</style></head>
+<body>
+<h1>Tax Calculator</h1>
+<label>Amount<input id="a" type="number" min="0" step="0.01" value="1000"></label>
+<label>Tax rate (%)<input id="t" type="number" min="0" step="0.01" value="21"></label>
+<button id="add">Tax add karo</button>
+<button id="remove">Tax hatao</button>
+<div class="out" id="out"></div>
+<p><a href="../index.html">← Back</a></p>
+<script>
+const val = () => ({ a: +document.getElementById("a").value, t: +document.getElementById("t").value });
+const show = (rows) => document.getElementById("out").innerHTML = rows.map(([k, v]) => `<b>${k}:</b> ${v}`).join("<br>");
+const f = (x) => x.toLocaleString(undefined, { maximumFractionDigits: 2 });
+document.getElementById("add").onclick = () => {
+  const { a, t } = val(); const tax = a * t / 100;
+  show([["Amount without tax", f(a)], ["Tax", f(tax)], ["Total with tax", f(a + tax)]]);
+};
+document.getElementById("remove").onclick = () => {
+  const { a, t } = val(); const base = a / (1 + t / 100);
+  show([["Total with tax", f(a)], ["Amount without tax", f(base)], ["Tax included", f(a - base)]]);
+};
+</script></body></html>
