@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Multi-Screen Video Viewer</title>
+<style>
+  body{font-family:system-ui,sans-serif;margin:0;padding:12px;background:#0b0b10;color:#eee}
+  h1{font-size:1.3rem;margin:4px 0 12px}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+  button,input[type=file]{padding:10px 14px;font-size:15px;border-radius:8px;border:0;background:#4a5be0;color:#fff}
+  button.secondary{background:#333}
+  #grid{display:grid;gap:6px;grid-template-columns:1fr}
+  #grid.c2{grid-template-columns:1fr 1fr} #grid.c3{grid-template-columns:1fr 1fr 1fr} #grid.c4{grid-template-columns:1fr 1fr}
+  .cell{position:relative;background:#000;border-radius:8px;overflow:hidden;aspect-ratio:9/16}
+  .cell video{width:100%;height:100%;object-fit:cover}
+  .cell span{position:absolute;left:6px;top:6px;background:#0008;padding:2px 6px;border-radius:4px;font-size:12px}
+  .cell button{position:absolute;right:6px;top:6px;padding:4px 8px;font-size:12px}
+  .note{font-size:13px;color:#aaa}
+  a{color:#8a97ff}
+</style></head>
+<body>
+<h1>Multi-Screen Video Viewer</h1>
+<div class="bar">
+  <input id="files" type="file" accept="video/*" multiple>
+  <button id="playAll">▶ Play all</button>
+  <button id="pauseAll" class="secondary">❚❚ Pause all</button>
+  <button id="sync" class="secondary">Sync to start</button>
+  <button id="mute" class="secondary">🔇 Mute/Unmute</button>
+</div>
+<p class="note">Apni videos chuno (2 se 4 tak achha chalega). Sab ek saath chalengi, aur ek cell hata bhi sakte ho.</p>
+<div id="grid"></div>
+<p><a href="../index.html">← Back</a></p>
+<script>
+const grid = document.getElementById("grid");
+let muted = true;
+const all = () => [...grid.querySelectorAll("video")];
+
+document.getElementById("files").onchange = (e) => {
+  grid.innerHTML = "";
+  const files = [...e.target.files].slice(0, 9);
+  grid.className = files.length === 1 ? "" : files.length === 2 ? "c2" : files.length <= 4 ? "c4" : "c3";
+  files.forEach((f, i) => {
+    const cell = document.createElement("div"); cell.className = "cell";
+    const v = document.createElement("video");
+    v.src = URL.createObjectURL(f); v.playsInline = true; v.muted = muted; v.loop = true; v.preload = "auto";
+    const tag = document.createElement("span"); tag.textContent = (i + 1) + ". " + f.name.slice(0, 18);
+    const x = document.createElement("button"); x.textContent = "✕"; x.className = "secondary";
+    x.onclick = () => { cell.remove(); };
+    cell.append(v, tag, x); grid.append(cell);
+  });
+};
+
+document.getElementById("playAll").onclick = () => {
+  const vids = all(); if (!vids.length) return;
+  const t = vids[0].currentTime;
+  vids.forEach((v) => { v.currentTime = t; });
+  vids.forEach((v) => v.play().catch(() => {}));
+};
+document.getElementById("pauseAll").onclick = () => all().forEach((v) => v.pause());
+document.getElementById("sync").onclick = () => all().forEach((v) => { v.currentTime = 0; });
+document.getElementById("mute").onclick = () => { muted = !muted; all().forEach((v) => (v.muted = muted)); };
+</script></body></html>
